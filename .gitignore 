@@ -1,4 +1,13 @@
 .buildozer/
 bin/
+.venv/
 __pycache__/
-*.pyc
+*.py[cod]
+shop.db
+shop.db-shm
+shop.db-wal
+crash_log.txt
+invoices/
+exports/
+.DS_Store
+fonts/Vazir.ttf
