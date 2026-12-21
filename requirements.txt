@@ -1,2 +1,2 @@
-kivy>=2.3.0
 buildozer>=1.5.0
+kivy==2.3.1\narabic-reshaper\npython-bidi\n
