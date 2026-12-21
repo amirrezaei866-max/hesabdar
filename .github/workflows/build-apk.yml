@@ -1,0 +1,52 @@
+name: Build Hesabdar APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \\
+            build-essential git zip unzip openjdk-17-jdk \\
+            python3-pip python3-venv python3-dev \\
+            libffi-dev libssl-dev libsqlite3-dev zlib1g-dev \\
+            libncurses5-dev libncursesw5-dev libtinfo6
+
+      - name: Install Buildozer
+        run: |
+          python3 -m pip install --user --upgrade pip
+          python3 -m pip install --user buildozer Cython==0.29.36
+
+      - name: Download fresh Vazir font (do not bundle a local copy)
+        run: |
+          mkdir -p fonts
+          curl -L --fail -o fonts/Vazir.ttf "https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Regular.ttf"
+          python3 -c "d=open('fonts/Vazir.ttf','rb').read(4); assert d in (b'\x00\x01\x00\x00', b'OTTO', b'true'), d; print('Vazir.ttf OK')"
+          ls -lh fonts/Vazir.ttf
+
+      - name: Build debug APK
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          buildozer android debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: hesabdar-debug-apk
+          path: bin/*.apk
+          if-no-files-found: error
