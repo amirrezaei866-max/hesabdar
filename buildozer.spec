@@ -1,6 +1,4 @@
-**۱) `buildozer.spec`** (روت ریپو)
 
-```ini
 [app]
 
 title = Hesabdari Forooshgah
