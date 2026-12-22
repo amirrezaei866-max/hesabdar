@@ -32,21 +32,33 @@ jobs:
           python3 -m pip install --user --upgrade pip
           python3 -m pip install --user buildozer Cython==0.29.36
 
+      - name: Locate project (buildozer.spec)
+        run: |
+          SPEC=$(find . -name buildozer.spec -not -path "./.git/*" | head -n 1)
+          if [ -z "$SPEC" ]; then echo "buildozer.spec NOT FOUND"; find . -maxdepth 3 -type f | head -n 50; exit 1; fi
+          DIR=$(dirname "$SPEC")
+          echo "PROJECT_DIR=$DIR" >> "$GITHUB_ENV"
+          echo "Project dir: $DIR"
+          ls -la "$DIR"
+
       - name: Download fresh Vazir font (do not bundle a local copy)
         run: |
-          mkdir -p fonts
-          curl -L --fail -o fonts/Vazir.ttf "https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Regular.ttf"
-          python3 -c "d=open('fonts/Vazir.ttf','rb').read(4); assert d in (b'\x00\x01\x00\x00', b'OTTO', b'true'), d; print('Vazir.ttf OK')"
-          ls -lh fonts/Vazir.ttf
+          mkdir -p "$PROJECT_DIR/fonts"
+          curl -L --fail -o "$PROJECT_DIR/fonts/Vazir.ttf" "https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Regular.ttf"
+          python3 -c "d=open('$PROJECT_DIR/fonts/Vazir.ttf','rb').read(4); assert d in (b'\x00\x01\x00\x00', b'OTTO', b'true'), d; print('Vazir.ttf OK')"
+          ls -lh "$PROJECT_DIR/fonts/Vazir.ttf"
 
       - name: Build debug APK
         run: |
           export PATH="$HOME/.local/bin:$PATH"
+          cd "$PROJECT_DIR"
           buildozer android debug
+          cp bin/*.apk "$GITHUB_WORKSPACE/hesabdar.apk"
+          ls -lh "$GITHUB_WORKSPACE/hesabdar.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: hesabdar-debug-apk
-          path: bin/*.apk
+          path: hesabdar.apk
           if-no-files-found: error
